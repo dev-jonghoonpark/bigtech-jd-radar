@@ -80,73 +80,17 @@ class Ashby(Source):
         return out
 
 
-# ---------------------------------------------------------------- Workday (Nvidia)
-class Workday(Source):
-    def __init__(self, company: str, host: str, tenant: str, site: str):
-        super().__init__()
-        self.company = company
-        self.base = f"https://{host}/wday/cxs/{tenant}/{site}"
-        self.public = f"https://{host}/en-US/{site}"
-
-    # Workday 검색은 2000건에서 잘리므로 직군(jobFamilyGroup) 패싯별로 나눠 받는다
-    FAMILIES = ("Engineering", "Research", "Univ Employment", "IT - Information Technology")
-
-    def _search(self, facets: dict, offset: int) -> dict:
-        r = self.s.post(
-            f"{self.base}/jobs",
-            json={"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": ""},
-            timeout=60,
-        )
-        r.raise_for_status()
-        return r.json()
-
-    def list_jobs(self):
-        first = self._search({}, 0)
-        fam = next((f for f in first.get("facets", []) if f["facetParameter"] == "jobFamilyGroup"), {"values": []})
-        ids = [v["id"] for v in fam["values"] if v["descriptor"] in self.FAMILIES]
-        seen: dict[str, Job] = {}
-        for fid in ids:
-            offset, total = 0, None
-            while total is None or offset < min(total, 2000):
-                d = self._search({"jobFamilyGroup": [fid]}, offset)
-                if total is None:
-                    total = d.get("total", 0)  # Workday는 첫 페이지에서만 total을 준다
-                posts = d.get("jobPostings", [])
-                if not posts:
-                    break
-                for p in posts:
-                    path = p["externalPath"]
-                    jid = (p.get("bulletFields") or [path.rsplit("_", 1)[-1]])[0]
-                    seen.setdefault(jid, Job(
-                        company=self.company,
-                        job_id=jid,
-                        title=p["title"].strip(),
-                        url=self.public + path,
-                        locations=[p.get("locationsText", "")],
-                    ))
-                offset += 20
-                polite_sleep(0.2)
-        return list(seen.values())
-
-    def fetch_detail(self, job):
-        path = job.url[len(self.public):]
-        r = self.s.get(self.base + path, timeout=60)
-        r.raise_for_status()
-        info = r.json()["jobPostingInfo"]
-        job.description = html_to_text(info.get("jobDescription"))
-        job.posted_at = iso_date(info.get("startDate")) or job.posted_at
-        locs = [info.get("location")] + (info.get("additionalLocations") or [])
-        job.locations = [l for l in locs if l] or job.locations
-        return job
-
-
-# ---------------------------------------------------------------- Eightfold PCSX (Microsoft, Netflix)
+# ---------------------------------------------------------------- Eightfold PCSX (Microsoft, Nvidia)
 class Eightfold(Source):
     detail_workers = 2  # Microsoft는 동시 요청이 많으면 429
 
-    def __init__(self, company: str, host: str, domain: str, queries: list[str]):
+    def __init__(self, company: str, host: str, domain: str, queries: list[str],
+                 id_field: str = "id", page_delay: float = 0.2):
+        """id_field: Job.job_id로 쓸 필드. 상세 조회에는 항상 Eightfold 내부 id를 쓴다."""
         super().__init__()
         self.company, self.host, self.domain, self.queries = company, host, domain, queries
+        self.id_field, self.page_delay = id_field, page_delay
+        self.position_ids: dict[str, str] = {}  # job_id → Eightfold 내부 id
 
     def list_jobs(self):
         seen: dict[str, Job] = {}
@@ -165,27 +109,29 @@ class Eightfold(Source):
                 if not pos:
                     break
                 for p in pos:
-                    jid = str(p["id"])
+                    pid = str(p["id"])
+                    jid = str(p[self.id_field])
                     if jid in seen:
                         continue
+                    self.position_ids[jid] = pid
                     seen[jid] = Job(
                         company=self.company,
                         job_id=jid,
                         title=p["name"].strip(),
-                        url=f"https://{self.host}" + (p.get("positionUrl") or f"/careers/job/{jid}"),
+                        url=f"https://{self.host}" + (p.get("positionUrl") or f"/careers/job/{pid}"),
                         locations=p.get("standardizedLocations") or p.get("locations") or [],
                         team=p.get("department") or "",
                         posted_at=iso_date(p.get("postedTs") or p.get("creationTs")),
                     )
                 start += len(pos)
-                polite_sleep(0.2)
+                polite_sleep(self.page_delay)
         return list(seen.values())
 
     def fetch_detail(self, job):
         polite_sleep(0.5)
         r = self.s.get(
             f"https://{self.host}/api/pcsx/position_details",
-            params={"position_id": job.job_id, "domain": self.domain, "hl": "en"},
+            params={"position_id": self.position_ids[job.job_id], "domain": self.domain, "hl": "en"},
             timeout=60,
         )
         r.raise_for_status()
@@ -524,7 +470,9 @@ def all_sources() -> list[Source]:
     return [
         Meta(),
         Greenhouse("Anthropic", "anthropic"),
-        Workday("Nvidia", "nvidia.wd5.myworkdayjobs.com", "nvidia", "NVIDIAExternalCareerSite"),
+        # Workday 쪽은 Cloudflare 챌린지로 막혀 있어, robots.txt가 /api/pcsx를 허용하는 공식 사이트를 쓴다.
+        # 공고 번호(JR...)는 Workday와 같아 이전 수집 이력이 그대로 이어진다. 빈 검색어 = 전체 공고
+        Eightfold("Nvidia", "jobs.nvidia.com", "nvidia.com", [""], id_field="displayJobId", page_delay=1.0),
         Google(),
         Ashby("OpenAI", "openai"),
         Greenhouse("SpaceX", "spacex"),

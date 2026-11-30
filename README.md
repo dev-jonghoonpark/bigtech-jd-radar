@@ -44,7 +44,7 @@ uv run python -m jobwatch reannotate         # 분류 규칙/스킬 사전 수�
 |---|---|
 | Anthropic, SpaceX | Greenhouse API |
 | OpenAI | Ashby API |
-| Nvidia | Workday CXS API (직군 패싯별로 분할 — 검색 상한 2000건) |
+| Nvidia | Eightfold PCSX API (jobs.nvidia.com, 전체 공고를 1초 간격으로 조회. 공고 ID는 JR 번호) |
 | Google | careers 검색 페이지에 내장된 데이터 |
 | Apple | jobs.apple.com 검색/상세 페이지의 hydration 데이터 (Software & Services, ML & AI 서브팀) |
 | Amazon | amazon.jobs search.json (software-development, machine-learning-science, research-science, data-science) |
