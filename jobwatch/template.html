@@ -1,4 +1,5 @@
 <title>Big Tech JD Radar</title>
+<script>try{var t=localStorage.getItem("jdradar-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -41,19 +42,31 @@ h2{font-size:17px;font-weight:600}
 .eyebrow{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 header.top p{margin:6px 0 0;color:var(--ink-2);max-width:62ch}
-.stamp{font:12px var(--mono);color:var(--ink-3);text-align:right}
+.stamp{font:12px var(--mono);color:var(--ink-3);text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.stamp .row{display:flex;gap:8px;align-items:center}
+.icon-btn{display:inline-grid;place-items:center;padding:0;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;line-height:1}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+#app{display:flex;flex-direction:column;gap:22px;min-width:0}
+.loading{display:flex;flex-direction:column;gap:22px}
+.skel{background:var(--panel);border:1px solid var(--line);border-radius:10px;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.45}}
 
 /* 필터 바 */
-.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);
-  padding-block:10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);font:500 12.5px var(--sans);padding:5px 10px;border-radius:999px;cursor:pointer}
+.filters{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);
+  margin-inline:-20px;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.chips,.fsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fsel{gap:8px 12px;flex:1}
+.chip{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);font:500 12.5px var(--sans);padding:5px 10px;border-radius:999px;cursor:pointer;flex:none;white-space:nowrap}
+.chip small{font:11px var(--mono);margin-left:5px;opacity:.65}
+.chip.zero{opacity:.45}
 .chip:hover{border-color:var(--accent)}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;opacity:1}
+.fcount{font:12px var(--mono);color:var(--ink-3);margin-left:auto;white-space:nowrap}
+.fcount b{color:var(--ink);font-weight:500}
 select,input[type=search]{font:13px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
 label.f{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button.reset{appearance:none;border:0;background:none;color:var(--accent-ink);font:500 12.5px var(--sans);cursor:pointer;padding:4px}
+button.reset{appearance:none;border:0;background:none;color:var(--accent-ink);font:500 12.5px var(--sans);cursor:pointer;padding:4px;white-space:nowrap}
 
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .panel .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
@@ -65,6 +78,8 @@ button.reset{appearance:none;border:0;background:none;color:var(--accent-ink);fo
 .kpi{background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 .kpi b{font:600 24px var(--mono);font-variant-numeric:tabular-nums}
 .kpi span{font-size:12px;color:var(--ink-3)}
+.kpi em{font:normal 11.5px var(--mono);color:var(--ink-3)}
+.kpi em.up{color:var(--up)} .kpi em.down{color:var(--down)}
 
 /* 막대 */
 .bars{display:flex;flex-direction:column;gap:5px}
@@ -74,9 +89,11 @@ button.reset{appearance:none;border:0;background:none;color:var(--accent-ink);fo
 .bar .track{height:14px;position:relative}
 .bar .fill{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
 .bar .v{font:12px var(--mono);text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.bar.click{cursor:pointer}
-.bar.click:hover .lab{color:var(--accent-ink)}
-.bar.sel .lab{color:var(--accent-ink);font-weight:600}
+button.bar,button.dbar{appearance:none;border:0;background:none;padding:2px 4px;margin-inline:-4px;width:calc(100% + 8px);text-align:left;color:inherit;font-family:inherit;cursor:pointer;border-radius:5px}
+button.bar:hover,button.dbar:hover{background:var(--line-2)}
+.bar.sel,.dbar.sel{background:var(--accent-soft)!important}
+.bar.sel .lab,.dbar.sel .lab{color:var(--accent-ink);font-weight:600}
+.dbar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 증감 막대 (0 기준 좌우) */
 .dbar{display:grid;grid-template-columns:minmax(110px,190px) 1fr 60px;align-items:center;gap:10px;font-size:13px}
 .dbar .track{height:14px;position:relative}
@@ -87,7 +104,7 @@ button.reset{appearance:none;border:0;background:none;color:var(--accent-ink);fo
 .dbar .v{font:12px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
 .dbar .v.up{color:var(--up)} .dbar .v.down{color:var(--down)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tab{appearance:none;border:1px solid var(--line);background:none;color:var(--ink-2);font:500 12px var(--sans);padding:4px 9px;border-radius:6px;cursor:pointer}
+.tab{appearance:none;border:1px solid var(--line);background:none;color:var(--ink-2);font:500 12px var(--sans);padding:4px 9px;border-radius:6px;cursor:pointer;flex:none;white-space:nowrap}
 .tab[aria-selected="true"]{background:var(--chip);color:var(--ink);border-color:var(--ink-3)}
 
 /* 표 */
@@ -98,14 +115,40 @@ td{padding:7px 8px;border-bottom:1px solid var(--line-2);vertical-align:top}
 td.n,th.n{text-align:right}
 .heat td.c{text-align:center;font:11.5px var(--mono);padding:6px 4px;min-width:54px;border:2px solid var(--panel);border-radius:4px}
 .heat th.co{text-align:center;writing-mode:initial}
-.heat td.sk{white-space:nowrap;font-size:12.5px}
+.heat td.sk{white-space:nowrap;font-size:12.5px;cursor:pointer}
+.heat td.sk:hover,.heat tr.sel td.sk{color:var(--accent-ink)}
+.heat tr.sel td.sk{font-weight:600}
+.heat td.sk,.heat th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.heat td.c{cursor:pointer}
+.heat td.c:hover{outline:2px solid var(--accent);outline-offset:-2px}
+.rbar{display:inline-block;width:56px;height:6px;background:var(--line-2);border-radius:3px;vertical-align:middle;margin-right:8px;overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--accent)}
 .mini{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px;min-width:140px}
 .mini span{display:block;height:100%}
 
 /* 공고 목록 */
-.jobs td.t a{color:var(--ink);text-decoration:none;font-weight:500}
-.jobs td.t a:hover{color:var(--accent-ink);text-decoration:underline}
-.jobs td.t .sub{color:var(--ink-3);font-size:12px;margin-top:2px}
+#jobsPanel{scroll-margin-top:110px}
+.cnt{font:500 13px var(--mono);color:var(--ink-3);margin-left:6px}
+.jobtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.joblist{list-style:none;margin:0;padding:0}
+.job,.jobhead{display:grid;grid-template-columns:92px minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.3fr) 84px;gap:4px 14px;padding:9px 8px;border-bottom:1px solid var(--line-2);align-items:start;font-size:13px}
+.jobhead{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);border-bottom-color:var(--line);padding-block:6px}
+.jobhead :last-child{text-align:right}
+.jobhead{margin-bottom:-14px}
+.job:hover{background:color-mix(in srgb,var(--line-2) 60%,transparent)}
+.job .co{font-weight:500}
+.job .t a{color:var(--ink);text-decoration:none;font-weight:500}
+.job .t a:hover{color:var(--accent-ink);text-decoration:underline}
+.job .t a:visited{color:var(--ink-2)}
+.job .sub{color:var(--ink-3);font-size:12px;margin-top:2px}
+.job .date{font:12px var(--mono);color:var(--ink-3);text-align:right;white-space:nowrap}
+.job .new{display:inline-block;font:600 10px var(--mono);letter-spacing:.04em;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.empty{padding:36px 8px;text-align:center;color:var(--ink-3)}
+button.tag{appearance:none;border:0;cursor:pointer}
+button.tag:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-2);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#trend svg{display:block;touch-action:pan-y}
 .tag{display:inline-block;font:500 11px var(--sans);background:var(--chip);color:var(--ink-2);padding:1px 7px;border-radius:4px;margin:2px 3px 0 0;white-space:nowrap}
 .tag.hit{background:var(--accent-soft);color:var(--accent-ink)}
 .pill{font:500 11px var(--mono);padding:2px 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--ink-2)}
@@ -116,12 +159,33 @@ td.n,th.n{text-align:right}
 svg text{fill:var(--ink-3);font:11px var(--mono)}
 #tip{position:fixed;pointer-events:none;z-index:20;background:var(--ink);color:var(--bg);font:12px/1.4 var(--sans);padding:6px 9px;border-radius:6px;max-width:280px;opacity:0;transition:opacity .08s}
 .note{font-size:12.5px;color:var(--ink-3);margin:0}
+@media (max-width:820px){
+  .filters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-inline:-16px;padding-inline:16px}
+  .chips,.fsel,.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px}
+  .chips::-webkit-scrollbar,.fsel::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+  .fsel>*{flex:none}
+  .fsel select{max-width:96px;padding-inline:6px}
+  .fsel{gap:8px}
+  .panel .tabs{margin-inline:-16px;padding-inline:16px;max-width:calc(100% + 32px)}
+  .wrap{padding-inline:16px;padding-block:20px 48px;gap:18px}
+  #app{gap:18px}
+  .panel{padding:16px}
+  .jobhead{display:none}
+  .job{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"co date" "t t" "meta meta" "tags tags";padding:12px 2px;gap:5px 10px}
+  .job .co{grid-area:co;font-size:12px;color:var(--accent-ink)} .job .date{grid-area:date}
+  .job .t{grid-area:t;font-size:14px} .job .meta{grid-area:meta} .job .tags{grid-area:tags}
+  .jobtools{width:100%}
+  .jobtools input[type=search]{flex:1;min-width:0}
+}
 @media (max-width:560px){
   .bar,.dbar{grid-template-columns:110px 1fr 48px}
   h1{font-size:22px}
-  .jobs .hide-sm{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:first-child{grid-column:1/-1}
+  .kpi b{font-size:21px}
+  .stamp{align-items:flex-start;text-align:left;width:100%}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 
 <div class="wrap">
@@ -132,19 +196,32 @@ svg text{fill:var(--ink-3);font:11px var(--mono)}
       <p>11개 빅테크의 Software Engineer · ML 채용공고를 모아 JD에서 기술 키워드를 뽑았습니다. 무엇을 준비해야 하는지, 어떤 기술이 새 공고에서 늘고 있는지 봅니다.</p>
     </div>
     <div class="stamp">
-      <label class="f" style="justify-content:flex-end">버전 <select id="version" aria-label="리포트 버전"></select></label>
+      <div class="row">
+        <label class="f">버전 <select id="version" aria-label="리포트 버전"></select></label>
+        <button class="icon-btn" id="theme" type="button" aria-label="라이트/다크 테마 전환" title="테마 전환"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+      </div>
       <div id="stamp"></div>
     </div>
   </header>
 
+  <div class="loading" id="loading" aria-live="polite">
+    <p class="note">리포트 데이터를 불러오는 중…</p>
+    <div class="skel" style="height:74px"></div>
+    <div class="skel" style="height:360px"></div>
+  </div>
+
+  <main id="app" hidden>
   <div class="filters" role="group" aria-label="필터">
     <div class="chips" id="coChips"></div>
-    <label class="f">직무 <select id="fTrack"></select></label>
-    <label class="f">레벨 <select id="fLevel"></select></label>
-    <label class="f">게시 <select id="fDays">
-      <option value="0">전체</option><option value="7">7일</option><option value="30">30일</option><option value="90">90일</option>
-    </select></label>
-    <button class="reset" id="reset" type="button">초기화</button>
+    <div class="fsel">
+      <label class="f">직무 <select id="fTrack"></select></label>
+      <label class="f">레벨 <select id="fLevel"></select></label>
+      <label class="f">게시 <select id="fDays">
+        <option value="0">전체</option><option value="7">7일</option><option value="30">30일</option><option value="90">90일</option>
+      </select></label>
+      <button class="reset" id="reset" type="button" hidden>초기화 ✕</button>
+      <span class="fcount" id="fCount"></span>
+    </div>
   </div>
 
   <section class="kpis" id="kpis"></section>
@@ -155,7 +232,7 @@ svg text{fill:var(--ink-3);font:11px var(--mono)}
         <h2>JD에 가장 많이 나오는 기술</h2>
         <div class="tabs" id="catTabs" role="tablist"></div>
       </div>
-      <p class="note">필터된 공고 중 해당 키워드가 JD에 나온 비율. 항목을 누르면 아래 공고 목록이 그 기술로 걸러집니다.</p>
+      <p class="note">필터된 공고 중 해당 키워드가 JD에 나온 비율. 항목을 누르면 아래 공고 목록이 그 기술로 걸러지고, 추이 차트에도 표시됩니다. 분류 탭은 아래 지도·추이에도 적용됩니다.</p>
       <div class="bars" id="topSkills"></div>
     </section>
     <section class="panel">
@@ -171,7 +248,7 @@ svg text{fill:var(--ink-3);font:11px var(--mono)}
   <section class="panel">
     <div class="head">
       <h2>회사별 기술 지도</h2>
-      <p>회사마다 JD에 해당 기술이 나오는 비율. 진할수록 많이 요구합니다.</p>
+      <p>회사마다 JD에 해당 기술이 나오는 비율(%). 진할수록 많이 요구합니다. 칸을 누르면 그 회사·기술의 공고를 봅니다.</p>
     </div>
     <div class="scroll"><table class="heat" id="heat"></table></div>
   </section>
@@ -192,17 +269,22 @@ svg text{fill:var(--ink-3);font:11px var(--mono)}
     <div id="trend"></div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="jobsPanel">
     <div class="head">
-      <h2>공고 목록</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <span class="tag hit" id="skillFilter" hidden></span>
-        <input type="search" id="q" placeholder="제목·지역 검색" aria-label="공고 검색">
+      <h2>공고 목록<span class="cnt" id="jobCount"></span></h2>
+      <div class="jobtools">
+        <button class="chip" id="skillFilter" type="button" aria-pressed="true" hidden></button>
+        <select id="sort" aria-label="정렬">
+          <option value="new">최신순</option><option value="yoeAsc">요구 경력 낮은순</option><option value="yoeDesc">요구 경력 높은순</option>
+        </select>
+        <input type="search" id="q" placeholder="제목·지역·회사 검색" aria-label="공고 검색">
       </div>
     </div>
-    <div class="scroll"><table class="jobs" id="jobs"></table></div>
+    <div class="jobhead" aria-hidden="true"><span>회사</span><span>공고</span><span>직무 · 레벨</span><span>기술</span><span>게시</span></div>
+    <ul class="joblist" id="jobs"></ul>
     <div class="pager"><span id="pageInfo"></span><button id="prev" type="button">이전</button><button id="next" type="button">다음</button></div>
   </section>
+  </main>
 
 </div>
 <div id="tip" role="tooltip"></div>
@@ -218,8 +300,8 @@ async function loadData() {
   return [JSON.parse(text), versions, cur];
 }
 loadData().then(([d, versions, cur]) => main(d, versions, cur)).catch(e => {
-  document.querySelector(".wrap").insertAdjacentHTML("afterbegin",
-    `<p class="note">리포트 데이터를 불러오지 못했습니다: ${String(e.message || e).replace(/</g, "&lt;")}</p>`);
+  document.querySelector("#loading").innerHTML =
+    `<p class="note">리포트 데이터를 불러오지 못했습니다: ${String(e.message || e).replace(/</g, "&lt;")} · <a href="">다시 시도</a></p>`;
 });
 
 function main(D, VERSIONS, CUR) {
@@ -233,12 +315,14 @@ const ageDays = j => { const d = j.posted || j.seen; return d ? (NOW - new Date(
 J.forEach(j => j.age = ageDays(j));
 const CATS = ["전체", ...[...new Set(D.skillCats)].filter(c => c !== "Degree"), "Degree"];
 
-let st = {cos:new Set(), track:-1, level:-1, days:0, cat:"전체", skill:-1, q:"", page:0};
-try { const s = JSON.parse(localStorage.getItem("jdradar") || "null"); if (s) { st = {...st, ...s, cos:new Set(s.cos || []), skill:-1, page:0}; } } catch (e) {}
+const fresh = () => ({cos:new Set(), track:-1, level:-1, days:0, cat:"전체", skill:-1, q:"", sort:"new", page:0});
+let st = fresh();
+try { const s = JSON.parse(localStorage.getItem("jdradar") || "null"); if (s) { st = {...st, ...s, cos:new Set(s.cos || []), skill:-1, q:"", page:0}; } } catch (e) {}
+$("#loading").remove(); $("#app").hidden = false;
 const save = () => { try { localStorage.setItem("jdradar", JSON.stringify({...st, cos:[...st.cos]})); } catch (e) {} };
 
 // ---------- 필터 UI
-$("#coChips").innerHTML = D.companies.map((c,i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="false">${esc(c)}</button>`).join("");
+$("#coChips").innerHTML = D.companies.map((c,i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="false">${esc(c)}<small></small></button>`).join("");
 $("#fTrack").innerHTML = `<option value="-1">전체</option>` + D.tracks.map((t,i) => `<option value="${i}">${esc(t)}</option>`).join("");
 $("#fLevel").innerHTML = `<option value="-1">전체</option>` + D.levels.map((t,i) => `<option value="${i}">${esc(t)}</option>`).join("");
 $("#catTabs").innerHTML = CATS.map(c => `<button class="tab" type="button" role="tab" data-c="${esc(c)}">${esc(c)}</button>`).join("");
@@ -247,21 +331,53 @@ $("#fTrack").onchange = e => { st.track = +e.target.value; st.page = 0; render()
 $("#fLevel").onchange = e => { st.level = +e.target.value; st.page = 0; render(); };
 $("#fDays").onchange = e => { st.days = +e.target.value; st.page = 0; render(); };
 $("#catTabs").onclick = e => { const b = e.target.closest(".tab"); if (!b) return; st.cat = b.dataset.c; render(); };
-$("#reset").onclick = () => { st = {cos:new Set(), track:-1, level:-1, days:0, cat:"전체", skill:-1, q:"", page:0}; $("#q").value = ""; render(); };
-$("#q").oninput = e => { st.q = e.target.value.trim().toLowerCase(); st.page = 0; renderJobs(); };
-$("#prev").onclick = () => { st.page--; renderJobs(); };
-$("#next").onclick = () => { st.page++; renderJobs(); };
+$("#reset").onclick = () => { st = {...fresh(), cat:st.cat, sort:st.sort}; $("#q").value = ""; render(); };
+let qT; $("#q").oninput = e => { clearTimeout(qT); qT = setTimeout(() => { st.q = e.target.value.trim().toLowerCase(); st.page = 0; renderJobs(); }, 120); };
+$("#sort").value = st.sort;
+$("#sort").onchange = e => { st.sort = e.target.value; st.page = 0; save(); renderJobs(); };
+const toJobs = () => $("#jobsPanel").scrollIntoView({behavior:"smooth", block:"start"});
+$("#prev").onclick = () => { st.page--; renderJobs(); toJobs(); };
+$("#next").onclick = () => { st.page++; renderJobs(); toJobs(); };
 $("#skillFilter").onclick = () => { st.skill = -1; st.page = 0; render(); };
+// 기술 선택: 공고 목록을 그 기술로 거르고 목록으로 이동 (같은 기술을 다시 누르면 해제)
+function pickSkill(s, co) {
+  const off = co == null && st.skill === s;
+  st.skill = off ? -1 : s; st.page = 0;
+  if (co != null) st.cos = new Set([co]);
+  render(); if (!off) toJobs();
+}
+for (const id of ["#topSkills", "#rising"]) $(id).onclick = e => { const b = e.target.closest("[data-s]"); if (b) pickSkill(+b.dataset.s); };
+$("#heat").onclick = e => { const c = e.target.closest("[data-s]"); if (c) pickSkill(+c.dataset.s, c.dataset.c != null ? +c.dataset.c : null); };
+$("#jobs").onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; const s = +b.dataset.s; st.skill = st.skill === s ? -1 : s; st.page = 0; render(); };
+$("#theme").onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("jdradar-theme", r.dataset.theme); } catch (e) {}
+};
 
-// 툴팁
+// 툴팁: 마우스는 따라다니고, 터치는 누른 자리에 잠깐 표시
 const tip = $("#tip");
-document.addEventListener("mousemove", e => {
+let tipT;
+function showTip(html, cx, cy) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.max(8, Math.min(cx + 14, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = (cy + 16 + tip.offsetHeight > innerHeight ? cy - tip.offsetHeight - 12 : cy + 16) + "px";
+}
+const hideTip = () => { tip.style.opacity = 0; };
+document.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || e.target.closest("#trend svg")) return;
   const el = e.target.closest("[data-tip]");
-  if (!el) { tip.style.opacity = 0; return; }
-  tip.innerHTML = el.dataset.tip; tip.style.opacity = 1;
-  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
-  tip.style.left = x + "px"; tip.style.top = (e.clientY + 16) + "px";
+  el ? showTip(el.dataset.tip, e.clientX, e.clientY) : hideTip();
 });
+document.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" || e.target.closest("#trend svg")) return;
+  const el = e.target.closest("[data-tip]");
+  clearTimeout(tipT);
+  if (el) { showTip(el.dataset.tip, e.clientX, e.clientY); tipT = setTimeout(hideTip, 2500); } else hideTip();
+});
+addEventListener("scroll", hideTip, {passive:true});
+let rsT, lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rsT); rsT = setTimeout(renderTrend, 150); });
 
 function base({ignoreCo=false, ignoreDays=false} = {}) {
   return J.filter(j =>
@@ -279,10 +395,19 @@ const inCat = i => st.cat === "전체" ? D.skillCats[i] !== "Degree" : D.skillCa
 
 function render() {
   save();
-  document.querySelectorAll("#coChips .chip").forEach(b => b.setAttribute("aria-pressed", st.cos.has(+b.dataset.i)));
+  const coN = new Array(D.companies.length).fill(0);
+  for (const j of base({ignoreCo:true})) coN[j.c]++;
+  document.querySelectorAll("#coChips .chip").forEach(b => {
+    const i = +b.dataset.i;
+    b.setAttribute("aria-pressed", st.cos.has(i)); b.classList.toggle("zero", !coN[i]);
+    b.lastChild.textContent = coN[i].toLocaleString();
+  });
   $("#fTrack").value = st.track; $("#fLevel").value = st.level; $("#fDays").value = st.days;
   document.querySelectorAll("#catTabs .tab").forEach(b => b.setAttribute("aria-selected", b.dataset.c === st.cat));
   const list = base();
+  const active = st.cos.size || st.track >= 0 || st.level >= 0 || st.days;
+  $("#reset").hidden = !active;
+  $("#fCount").innerHTML = active ? `<b>${list.length.toLocaleString()}</b> / ${J.length.toLocaleString()}건` : `전체 <b>${J.length.toLocaleString()}</b>건`;
   renderKpis(list); renderTop(list); renderRising(); renderHeat(); renderTrackMix(); renderLevels(list); renderTrend(); renderJobs();
 }
 
@@ -292,13 +417,21 @@ function renderKpis(list) {
   const med = yoes.length ? yoes[Math.floor(yoes.length/2)] : null;
   const ml = list.filter(j => D.tracks[j.t].startsWith("ML/AI")).length;
   const cos = new Set(list.map(j => j.c)).size;
+  // 전일 대비: 스냅샷(회사·직무 단위)으로 계산하므로 레벨·게시일 필터가 걸리면 생략
+  let delta = "";
+  if (D.dates.length >= 2 && st.level < 0 && !st.days) {
+    const last = D.dates.length - 1; let a = 0, b = 0;
+    for (const s of D.snaps) if (s[3] < 0 && (!st.cos.size || st.cos.has(s[1])) && (st.track < 0 || s[2] === st.track)) { if (s[0] === last) a += s[4]; else if (s[0] === last - 1) b += s[4]; }
+    const d = a - b;
+    delta = `<em class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲" : d < 0 ? "▼" : "±"} ${Math.abs(d).toLocaleString()} 직전 회차 대비</em>`;
+  }
   $("#kpis").innerHTML = [
-    [list.length.toLocaleString(), "열린 공고"],
+    [list.length.toLocaleString(), "열린 공고", delta],
     [n7.toLocaleString(), "최근 7일 게시"],
     [fmt(pct(ml, list.length)) + "%", "ML/AI 직무 비중"],
     [med != null ? med + "년" : "–", "요구 경력 중앙값"],
     [cos, "회사"],
-  ].map(([v,l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+  ].map(([v,l,x]) => `<div class="kpi"><b>${v}</b><span>${l}</span>${x || ""}</div>`).join("");
 }
 
 function renderTop(list) {
@@ -307,12 +440,11 @@ function renderTop(list) {
   const max = Math.max(1, ...rows.map(r => r[1]));
   $("#topSkills").innerHTML = rows.map(([i,v]) => {
     const p = pct(v, list.length);
-    return `<div class="bar click ${st.skill===i?"sel":""}" data-s="${i}" data-tip="<b>${esc(D.skills[i])}</b><br>${v.toLocaleString()} / ${list.length.toLocaleString()} 공고 (${fmt(p)}%)">
-      <span class="lab">${esc(D.skills[i])}<small>${esc(D.skillCats[i])}</small></span>
+    return `<button type="button" class="bar ${st.skill===i?"sel":""}" data-s="${i}" aria-pressed="${st.skill===i}" data-tip="<b>${esc(D.skills[i])}</b><br>${v.toLocaleString()} / ${list.length.toLocaleString()} 공고 (${fmt(p)}%)">
+      <span class="lab">${esc(D.skills[i])}${st.cat === "전체" ? `<small>${esc(D.skillCats[i])}</small>` : ""}</span>
       <span class="track"><span class="fill" style="width:${v/max*100}%"></span></span>
-      <span class="v">${fmt(p)}%</span></div>`;
+      <span class="v">${fmt(p)}%</span></button>`;
   }).join("") || `<p class="note">해당 조건의 공고가 없습니다.</p>`;
-  $("#topSkills").onclick = e => { const b = e.target.closest(".bar"); if (!b) return; const s = +b.dataset.s; st.skill = st.skill === s ? -1 : s; st.page = 0; render(); $("#jobs").scrollIntoView({behavior:"smooth", block:"start"}); };
 }
 
 function renderRising() {
@@ -330,10 +462,10 @@ function renderRising() {
   const max = Math.max(1, ...rows.map(r => Math.abs(r[1])));
   $("#rising").innerHTML = rows.map(([i,v]) => {
     const up = v >= 0, w = Math.abs(v)/max*50;
-    return `<div class="dbar" data-tip="<b>${esc(D.skills[i])}</b><br>최근 ${fmt(pct(a[i],recent.length))}% · 이전 ${fmt(pct(b[i],older.length))}%">
+    return `<button type="button" class="dbar ${st.skill===i?"sel":""}" data-s="${i}" aria-pressed="${st.skill===i}" data-tip="<b>${esc(D.skills[i])}</b><br>최근 ${fmt(pct(a[i],recent.length))}% · 이전 ${fmt(pct(b[i],older.length))}%">
       <span class="lab">${esc(D.skills[i])}</span>
       <span class="track"><span class="axis"></span><span class="fill ${up?"up":"down"}" style="width:${w}%"></span></span>
-      <span class="v ${up?"up":"down"}">${up?"+":"−"}${Math.abs(v).toFixed(1)}</span></div>`;
+      <span class="v ${up?"up":"down"}">${up?"+":"−"}${Math.abs(v).toFixed(1)}</span></button>`;
   }).join("");
 }
 
@@ -350,9 +482,9 @@ function renderHeat() {
   const per = cols.map(col => skillCounts(col.jobs));
   let h = `<thead><tr><th>기술</th>${cols.map(c => `<th class="co">${esc(c.c)}<br><span class="muted">${c.jobs.length}</span></th>`).join("")}</tr></thead><tbody>`;
   for (const [s] of rows) {
-    h += `<tr><td class="sk">${esc(D.skills[s])}</td>` + cols.map((col,k) => {
+    h += `<tr class="${st.skill===s?"sel":""}"><td class="sk" data-s="${s}">${esc(D.skills[s])}</td>` + cols.map((col,k) => {
       const p = pct(per[k][s], col.jobs.length); const [bg, fg] = heatColor(p);
-      return `<td class="c" style="background:${bg};color:${fg}" data-tip="<b>${esc(col.c)}</b> · ${esc(D.skills[s])}<br>${per[k][s]} / ${col.jobs.length} 공고">${p ? Math.round(p) : "·"}</td>`;
+      return `<td class="c" data-s="${s}" data-c="${col.i}" style="background:${bg};color:${fg}" data-tip="<b>${esc(col.c)}</b> · ${esc(D.skills[s])}<br>${per[k][s]} / ${col.jobs.length} 공고 (${fmt(p)}%)">${p ? Math.round(p) : "·"}</td>`;
     }).join("") + `</tr>`;
   }
   $("#heat").innerHTML = h + `</tbody>`;
@@ -376,10 +508,11 @@ function renderTrackMix() {
 function renderLevels(list) {
   let h = `<thead><tr><th>레벨</th><th class="n">공고</th><th class="n">비율</th><th class="n">경력 중앙값</th><th class="n">PhD 언급</th></tr></thead><tbody>`;
   const phd = D.skills.indexOf("PhD");
+  const lmax = Math.max(1, ...D.levels.map((l,li) => list.filter(j => j.l === li).length));
   D.levels.forEach((l,li) => {
     const js = list.filter(j => j.l === li); if (!js.length) return;
     const y = js.map(j => j.yoe).filter(v => v != null).sort((a,b) => a-b);
-    h += `<tr><td>${esc(l)}</td><td class="n">${js.length}</td><td class="n">${fmt(pct(js.length,list.length))}%</td><td class="n">${y.length ? y[Math.floor(y.length/2)] + "년" : "–"}</td><td class="n">${fmt(pct(js.filter(j => j.sk.has(phd)).length, js.length))}%</td></tr>`;
+    h += `<tr><td>${esc(l)}</td><td class="n">${js.length}</td><td class="n" style="white-space:nowrap"><span class="rbar"><i style="width:${js.length/lmax*100}%"></i></span>${fmt(pct(js.length,list.length))}%</td><td class="n">${y.length ? y[Math.floor(y.length/2)] + "년" : "–"}</td><td class="n">${fmt(pct(js.filter(j => j.sk.has(phd)).length, js.length))}%</td></tr>`;
   });
   $("#levelMix").innerHTML = h + `</tbody>`;
 }
@@ -396,48 +529,77 @@ function renderTrend() {
   for (const s of D.snaps) { if (!ok(s)) continue; if (s[3] < 0) tot[s[0]] += s[4]; else { (by[s[3]] ||= new Array(dates.length).fill(0))[s[0]] += s[4]; } }
   const last = dates.length - 1;
   const pick = Object.keys(by).map(Number).filter(inCat).sort((a,b) => by[b][last]-by[a][last]).slice(0, 6);
-  const W = 900, H = 260, L = 44, R = 150, T = 12, B = 26;
+  if (st.skill >= 0 && by[st.skill] && !pick.includes(st.skill)) pick.splice(Math.min(5, pick.length), 1, st.skill);
+  const box = $("#trend");
+  if (!pick.length || !tot[last]) { $("#trendNote").textContent = ""; box.innerHTML = `<p class="note">해당 조건의 추이 데이터가 없습니다.</p>`; return; }
+  const W = Math.max(280, box.clientWidth || 900), narrow = W < 640;
+  const H = narrow ? 220 : 280, L = 40, R = narrow ? 12 : 190, T = 12, B = 26;
   const ys = pick.map(s => by[s].map((v,k) => pct(v, tot[k])));
-  const ymax = Math.max(10, Math.ceil(Math.max(...ys.flat()) / 10) * 10);
-  const x = k => L + (W - L - R) * (dates.length === 1 ? 0 : k / (dates.length - 1));
+  const ymax = Math.max(20, Math.ceil(Math.max(...ys.flat()) / 20) * 20);
+  const x = k => L + (W - L - R) * (k / (dates.length - 1));
   const y = v => T + (H - T - B) * (1 - v / ymax);
   const COL = ["#2a78d6","#eb6834","#1baf7a","#eda100","#e87ba4","#008300"];
   let g = "";
   for (let v = 0; v <= ymax; v += ymax / 4) g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}%</text>`;
-  const every = Math.ceil(dates.length / 8);
-  dates.forEach((d,k) => { if (k % every === 0 || k === last) g += `<text x="${x(k)}" y="${H-6}" text-anchor="middle">${d.slice(5)}</text>`; });
+  const every = Math.ceil(dates.length / (narrow ? 4 : 8));
+  dates.forEach((d,k) => { if (k % every === 0 && last - k >= every / 2 || k === last) g += `<text x="${x(k)}" y="${H-6}" text-anchor="${k === last && narrow ? "end" : "middle"}">${d.slice(5)}</text>`; });
   const labs = pick.map((s,i) => ({i, y:y(ys[i][last])})).sort((a,b) => a.y-b.y);
-  for (let k = 1; k < labs.length; k++) if (labs[k].y - labs[k-1].y < 14) labs[k].y = labs[k-1].y + 14;
+  for (let k = 1; k < labs.length; k++) if (labs[k].y - labs[k-1].y < 15) labs[k].y = labs[k-1].y + 15;
+  const over = labs.length ? labs[labs.length-1].y - (H - B) : 0;
+  if (over > 0) labs.forEach(l => l.y -= over);
   pick.forEach((s,i) => {
-    g += `<polyline fill="none" stroke="${COL[i]}" stroke-width="2" stroke-linejoin="round" points="${ys[i].map((v,k) => `${x(k)},${y(v)}`).join(" ")}"/>`;
-    g += `<circle cx="${x(last)}" cy="${y(ys[i][last])}" r="4" fill="${COL[i]}" stroke="var(--panel)" stroke-width="2"/>`;
-    const ly = labs.find(l => l.i === i).y;
-    g += `<text x="${x(last)+10}" y="${ly+4}" style="fill:var(--ink-2)">${esc(D.skills[s])} ${ys[i][last].toFixed(0)}%</text>`;
+    const sel = s === st.skill;
+    g += `<polyline fill="none" stroke="${COL[i]}" stroke-width="${sel ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round" points="${ys[i].map((v,k) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/>`;
+    g += `<circle class="dot" data-i="${i}" cx="${x(last)}" cy="${y(ys[i][last])}" r="4" fill="${COL[i]}" stroke="var(--panel)" stroke-width="2"/>`;
+    if (!narrow) {
+      const ly = labs.find(l => l.i === i).y;
+      g += `<text x="${x(last)+12}" y="${ly+4}" style="fill:${sel ? "var(--ink)" : "var(--ink-2)"};font-weight:${sel ? 600 : 400}">${esc(D.skills[s])} ${ys[i][last].toFixed(0)}%</text>`;
+    }
   });
-  $("#trendNote").textContent = `${dates[0]} ~ ${dates[last]} · ${dates.length}회`;
-  $("#trend").innerHTML = `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:560px" role="img" aria-label="기술별 등장률 추이">${g}</svg></div>`;
+  g += `<line class="cur" y1="${T}" y2="${H-B}" stroke="var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  $("#trendNote").textContent = `${dates[0]} ~ ${dates[last]} · ${dates.length}회 · 차트에 올리면 날짜별 값`;
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="기술별 등장률 추이">${g}</svg>` +
+    (narrow ? `<div class="legend">${pick.map((s,i) => `<span><i style="background:${COL[i]}"></i>${esc(D.skills[s])} <b class="num">${ys[i][last].toFixed(0)}%</b></span>`).join("")}</div>` : "");
+  // 호버/터치: 가장 가까운 회차의 값을 툴팁으로
+  const svg = box.querySelector("svg"), cur = svg.querySelector(".cur"), dots = [...svg.querySelectorAll(".dot")];
+  const at = e => {
+    const r = svg.getBoundingClientRect();
+    const k = Math.max(0, Math.min(last, Math.round((e.clientX - r.left - L) / (W - L - R) * last)));
+    cur.setAttribute("x1", x(k)); cur.setAttribute("x2", x(k)); cur.setAttribute("visibility", "visible");
+    dots.forEach((c,i) => { c.setAttribute("cx", x(k)); c.setAttribute("cy", y(ys[i][k])); });
+    const rows = pick.map((s,i) => [i, s, ys[i][k]]).sort((a,b) => b[2]-a[2]);
+    showTip(`<b>${esc(dates[k])}</b> · 공고 ${tot[k].toLocaleString()}건<br>` + rows.map(([i,s,v]) => `<span style="color:${COL[i]}">●</span> ${esc(D.skills[s])} ${v.toFixed(1)}%`).join("<br>"), e.clientX, e.clientY);
+  };
+  const out = () => { hideTip(); cur.setAttribute("visibility", "hidden"); dots.forEach((c,i) => { c.setAttribute("cx", x(last)); c.setAttribute("cy", y(ys[i][last])); }); };
+  svg.onpointermove = at; svg.onpointerdown = at; svg.onpointerleave = out; svg.onpointercancel = out;
 }
 
 function renderJobs() {
   const sf = $("#skillFilter");
-  sf.hidden = st.skill < 0; if (st.skill >= 0) sf.textContent = `${D.skills[st.skill]} ✕`;
+  sf.hidden = st.skill < 0; if (st.skill >= 0) sf.textContent = `기술: ${D.skills[st.skill]} ✕`;
   let list = base();
   if (st.skill >= 0) list = list.filter(j => j.sk.has(st.skill));
   if (st.q) list = list.filter(j => (j.title + " " + j.loc + " " + D.companies[j.c]).toLowerCase().includes(st.q));
+  if (st.sort !== "new") {
+    const dir = st.sort === "yoeAsc" ? 1 : -1;
+    list = [...list].sort((a,b) => (a.yoe == null) - (b.yoe == null) || dir * (a.yoe - b.yoe));
+  }
   const PER = 50, pages = Math.max(1, Math.ceil(list.length / PER));
   st.page = Math.max(0, Math.min(st.page, pages - 1));
   const rows = list.slice(st.page * PER, st.page * PER + PER);
-  $("#jobs").innerHTML = `<thead><tr><th>회사</th><th>공고</th><th class="hide-sm">직무 · 레벨</th><th class="hide-sm">기술</th><th class="n">게시</th></tr></thead><tbody>` +
-    rows.map(j => {
-      const tags = [...j.sk].filter(s => D.skillCats[s] !== "Degree" && D.skillCats[s] !== "Practice").slice(0, 7);
-      return `<tr><td>${esc(D.companies[j.c])}</td>
-        <td class="t"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a><div class="sub">${esc(j.loc)}${j.yoe != null ? ` · ${j.yoe}년+` : ""}${j.hasDesc ? "" : " · JD 미수집"}</div></td>
-        <td class="hide-sm"><span class="tag">${esc(D.tracks[j.t])}</span><span class="tag">${esc(D.levels[j.l])}</span></td>
-        <td class="hide-sm">${tags.map(s => `<span class="tag ${s===st.skill?"hit":""}">${esc(D.skills[s])}</span>`).join("")}</td>
-        <td class="n"><span class="pill ${j.age <= 7 ? "new" : ""}">${esc(j.posted || j.seen)}</span></td></tr>`;
-    }).join("") + `</tbody>`;
-  $("#pageInfo").textContent = `${list.length.toLocaleString()}건 · ${st.page + 1}/${pages}`;
+  $("#jobs").innerHTML = rows.map(j => {
+    const tags = [...j.sk].filter(s => D.skillCats[s] !== "Degree" && D.skillCats[s] !== "Practice");
+    if (st.skill >= 0 && tags.indexOf(st.skill) > 0) { tags.splice(tags.indexOf(st.skill), 1); tags.unshift(st.skill); }
+    return `<li class="job"><span class="co">${esc(D.companies[j.c])}</span>
+      <div class="t"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>${j.age <= 7 ? `<span class="new">NEW</span>` : ""}<div class="sub">${esc(j.loc)}${j.yoe != null ? ` · ${j.yoe}년+` : ""}${j.hasDesc ? "" : " · JD 미수집"}</div></div>
+      <div class="meta"><span class="tag">${esc(D.tracks[j.t])}</span><span class="tag">${esc(D.levels[j.l])}</span></div>
+      <div class="tags">${tags.slice(0, 7).map(s => `<button type="button" class="tag ${s===st.skill?"hit":""}" data-s="${s}" title="이 기술로 거르기">${esc(D.skills[s])}</button>`).join("")}${tags.length > 7 ? `<span class="tag" data-tip="${tags.slice(7).map(s => esc(D.skills[s])).join(", ")}">+${tags.length - 7}</span>` : ""}</div>
+      <span class="date">${esc(j.posted || j.seen)}</span></li>`;
+  }).join("") || `<li class="empty">조건에 맞는 공고가 없습니다. 검색어나 필터를 줄여 보세요.</li>`;
+  $("#jobCount").textContent = `${list.length.toLocaleString()}건`;
+  $("#pageInfo").textContent = `${st.page + 1} / ${pages} 페이지`;
   $("#prev").disabled = st.page === 0; $("#next").disabled = st.page >= pages - 1;
+  document.querySelector(".pager").hidden = pages <= 1;
 }
 
 
