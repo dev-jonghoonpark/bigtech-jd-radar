@@ -18,6 +18,9 @@ from .common import Job, html_to_text, iso_date, log, polite_sleep, session
 class Source:
     company: str = ""
     detail_workers: int = 6  # 상세 페이지 동시 요청 수
+    # 같은 그룹의 Source는 동시에 돌지 않는다(collect.run_source가 그룹별 잠금을 잡음).
+    # 한 플랫폼이 여러 회사 사이트를 호스팅하면서 IP 단위로 rate limit을 걸 때 쓴다.
+    rate_group: str | None = None
 
     def __init__(self):
         self.s = session()
@@ -82,6 +85,7 @@ class Ashby(Source):
 
 # ---------------------------------------------------------------- Eightfold PCSX (Microsoft, Nvidia)
 class Eightfold(Source):
+    rate_group = "eightfold"  # Microsoft·Nvidia·Netflix가 같은 Eightfold 인프라 → IP 단위 429
     detail_workers = 2  # Microsoft는 동시 요청이 많으면 429
 
     def __init__(self, company: str, host: str, domain: str, queries: list[str],
@@ -347,6 +351,8 @@ class Oracle(Source):
 # ---------------------------------------------------------------- Netflix (Eightfold v2)
 class Netflix(Source):
     company = "Netflix"
+    rate_group = "eightfold"
+    detail_workers = 2
     HOST = "https://explore.jobs.netflix.net"
 
     def list_jobs(self):
@@ -370,7 +376,7 @@ class Netflix(Source):
                     posted_at=iso_date(p.get("t_create")),
                 ))
             start += len(pos)
-            polite_sleep(0.2)
+            polite_sleep(1.0)
         return out
 
     def fetch_detail(self, job):
@@ -481,7 +487,7 @@ def all_sources() -> list[Source]:
         Netflix(),
         Oracle(),
         Eightfold(
-            "Microsoft", "apply.careers.microsoft.com", "microsoft.com",
+            "Microsoft", "apply.careers.microsoft.com", "microsoft.com", page_delay=1.0, queries=
             ["software engineer", "machine learning", "applied scientist", "research scientist",
              "data scientist", "site reliability", "AI engineer", "developer"],
         ),

@@ -23,11 +23,15 @@ UA = (
 def session() -> requests.Session:
     s = requests.Session()
     s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
+    # 429(rate limit)는 몇 분 쉬면 풀리는 경우가 대부분이라 길게 기다린다.
+    # 대기: 0, 10, 20, 40, 80, 120, 120초 (총 약 6.5분). Retry-After 헤더가 오면 그 값을 따른다.
     retry = Retry(
-        total=4,
-        backoff_factor=1.5,
+        total=7,
+        backoff_factor=5,
+        backoff_max=120,
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=("GET", "POST"),
+        respect_retry_after_header=True,
     )
     s.mount("https://", HTTPAdapter(max_retries=retry, pool_maxsize=16))
     return s
