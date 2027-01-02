@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import concurrent.futures as cf
+import contextlib
 import json
 import re
+import threading
 import time
 from collections import Counter
 from datetime import date
@@ -28,7 +30,23 @@ def annotate(job: Job) -> dict:
     }
 
 
+_group_locks: dict[str, threading.Lock] = {}
+_group_locks_guard = threading.Lock()
+
+
+def _group_lock(group: str | None):
+    if group is None:
+        return contextlib.nullcontext()
+    with _group_locks_guard:
+        return _group_locks.setdefault(group, threading.Lock())
+
+
 def run_source(src: Source, known: dict[str, str], max_details: int | None) -> tuple[list[Job], int, int]:
+    with _group_lock(src.rate_group):  # 같은 플랫폼을 쓰는 회사는 순서대로
+        return _run_source(src, known, max_details)
+
+
+def _run_source(src: Source, known: dict[str, str], max_details: int | None) -> tuple[list[Job], int, int]:
     t0 = time.time()
     listed = src.list_jobs()
     targets = [j for j in listed if is_target(j.title)]
